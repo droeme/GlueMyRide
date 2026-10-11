@@ -1,0 +1,2 @@
+// Windows application icon (embedded into the EXE)
+1 ICON "assets/GlueMyRide.ico"

@@ -1,0 +1,9 @@
+/target/
+/dist/
+.cargo/
+*.o
+*.pdb
+.DS_Store
+Thumbs.db
+*.swp
+*~

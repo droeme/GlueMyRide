@@ -1,0 +1,4 @@
+[toolchain]
+# GNU/MinGW host — no Visual Studio / MSVC required.
+# Needs a modern MinGW (e.g. WinLibs GCC 14+), not ancient MinGW 8.1.
+channel = "stable-x86_64-pc-windows-gnu"
