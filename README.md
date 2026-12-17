@@ -11,6 +11,12 @@ Desktop-App (Rust / egui) zum Zusammenfügen von **FIT**- oder **GPX**-Touren.
 - Dark / Light / System-Theme
 - Offline-Merge; optional **Datei erstellen** und/oder **Strava-Upload** per Häkchen (OAuth2)
 
+## Oberfläche
+
+![Zwei GPX-Touren mit Kennzahlen und Merge-Vorschau](docs/screenshots/vorschau.png)
+
+![GPS-Track der geladenen Touren](docs/screenshots/gps-track.png)
+
 ## Strava (optional)
 
 1. API-App anlegen: [strava.com/settings/api](https://www.strava.com/settings/api)
@@ -27,7 +33,7 @@ Tokens: `%APPDATA%\GlueMyRide\strava.json` (Windows)
 ## Bauen & Starten
 
 ```bash
-cd fit-merge   # Projektordner
+cd GlueMyRide
 cargo run --release
 ```
 
@@ -46,4 +52,4 @@ Auf macOS/Linux genügt `cargo run --release` mit der lokalen stable-Toolchain.
 
 ## Lizenz
 
-MIT
+MIT. Der vollständige Text steht in [LICENSE](LICENSE).

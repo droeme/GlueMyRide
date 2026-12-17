@@ -110,27 +110,30 @@ mod tests {
     use crate::model::MergeOptions;
     use std::path::Path;
 
+    fn fixture(name: &str) -> std::path::PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures")
+            .join(name)
+    }
+
+    /// Timeless GPX (no timestamps): duration is the 1 Hz estimate, and a merge
+    /// must use the sum of both distances. Using only part 0 over the combined
+    /// point time would land near 13 km/h instead of 28.5.
     #[test]
-    fn load_strava_timeless_gpx_desktop_samples_if_present() {
-        let p1 = Path::new(r"D:\_Windows_User_\Thomas\Desktop\Fahrt_am_Morgen.gpx");
-        let p2 = Path::new(
-            r"D:\_Windows_User_\Thomas\Desktop\Arber_leider_nicht_ganz_aufgenommen_.gpx",
-        );
-        if !p1.is_file() || !p2.is_file() {
-            return;
-        }
-        let a = load_gpx(p1).expect("morgen");
-        let b = load_gpx(p2).expect("arber");
-        assert!(a.summary.distance_m.unwrap() > 50_000.0, "morgen dist");
-        assert!(b.summary.distance_m.unwrap() > 30_000.0, "arber dist");
-        assert!(a.summary.avg_speed_mps.is_some(), "morgen speed");
-        assert!(b.summary.avg_speed_mps.is_some(), "arber speed");
-        assert!(a.summary.speed_estimated);
+    fn load_timeless_gpx_fixtures_estimates_speed_and_merges() {
+        let p1 = fixture("timeless_north_26kmh.gpx");
+        let p2 = fixture("timeless_north_31kmh.gpx");
+        let a = load_gpx(&p1).expect("26 km/h fixture");
+        let b = load_gpx(&p2).expect("31 km/h fixture");
+        let da = a.summary.distance_m.unwrap();
+        let db = b.summary.distance_m.unwrap();
+        assert!((430.0..440.0).contains(&da), "part a dist {da}");
+        assert!((510.0..525.0).contains(&db), "part b dist {db}");
+        assert!(a.summary.speed_estimated && b.summary.speed_estimated);
         let ka = a.summary.avg_speed_mps.unwrap() * 3.6;
         let kb = b.summary.avg_speed_mps.unwrap() * 3.6;
-        // 1 Hz estimate on these files: ~26 and ~31 km/h
-        assert!((20.0..40.0).contains(&ka), "morgen km/h {ka}");
-        assert!((20.0..40.0).contains(&kb), "arber km/h {kb}");
+        assert!((25.5..26.5).contains(&ka), "part a km/h {ka}");
+        assert!((30.5..31.5).contains(&kb), "part b km/h {kb}");
 
         let merged = merge_parts_normalized(
             &[(a, 0), (b, 0)],
@@ -142,11 +145,11 @@ mod tests {
         .unwrap();
         let s = merged.to_summary("m");
         let kmh = s.avg_speed_mps.unwrap() * 3.6;
-        let dist = s.distance_m.unwrap() / 1000.0;
-        assert!(dist > 90.0 && dist < 110.0, "merge dist {dist}");
-        // Must NOT be ~10 km/h (part0 dist / full 1Hz time bug)
-        assert!(kmh > 20.0, "merge km/h too low: {kmh}");
-        assert!(kmh < 40.0, "merge km/h too high: {kmh}");
-        eprintln!("desktop GPX merge: {dist:.2} km @ {kmh:.1} km/h");
+        let dist = s.distance_m.unwrap();
+        assert!((940.0..960.0).contains(&dist), "merge dist {dist}");
+        assert!(
+            (28.0..29.0).contains(&kmh),
+            "merge km/h {kmh} (part-0-only bug is about 13)"
+        );
     }
 }
